@@ -16,31 +16,50 @@ library(haven)
 library(dplyr)
 library(caret)
 
-ess <- read_sav("ess_polska.sav")
+ess <- read_sav("lab2-rstudio/ess_polska.sav")
 
 
 # ---- Pytanie 1. Dane ------------------------------------------------------------
+net <- ess |> filter(essround == 11) |> 
+  select(agea, netustm, gndr, eduyrs) |>
+  zap_labels() |> filter(!is.na(agea), !is.na(netustm))
 
+nrow(net)
 
-# Odpowiedź:
+# Odpowiedź: pozostało 1039 takich osób.
 
 
 # ---- Pytanie 2. Podział na uczące i testowe --------------------------------------
+set.seed(2026)
+nr <- sample(nrow(net)*0.8)
+uczace <- net[nr, ]
+testowe <- net[-nr, ]
 
+createDataPartition(net$netustm, p = 0.8, list = FALSE)
 
-# Odpowiedź:
+nrow(uczace)
+nrow(testowe)
+
+# Odpowiedź: W części uczące jest 831 osób a w części testowe 208 - podział jest 80/20
 
 
 # ---- Pytanie 3. Prosta ze sprawdzianem krzyżowym --------------------------------
+kontrola <- trainControl(method = "cv", number = 5)
+set.seed(2026)
+m <- train(netustm ~ agea, data = uczace, method = "lm", trControl = kontrola)
+m
 
-
-# Odpowiedź:
-
+# Odpowiedź: RMSE wynosi około 175.5 minut — oznacza to, że prognozy 
+#           modelu mylą się średnio o około 175.5 minuty 
+#           (prawie 3 godziny) względem rzeczywistego czasu w internecie
 
 # ---- Pytanie 4. Prognoza dla testowych -------------------------------------------
+prognozy <- predict(m, testowe)
+RMSE(prognozy, testowe$netustm)
 
-
-# Odpowiedź:
+# Odpowiedź: Tak, wynik jest blisko — RMSE wynosi około 165 minut (jest o ok. 10 minut niższe niż w sprawdzianie krzyżowym). 
+#            Nie jest dokładnie taki sam, ponieważ błąd policzono na innej, mniejszej grupie osób (zbiór testowy mógł losowo mieć 
+#            mniej wartości odstających), a końcowy model był uczony na całym zbiorze uczącym.
 
 
 # ---- Pytanie 5. Bez modelu -------------------------------------------------------
