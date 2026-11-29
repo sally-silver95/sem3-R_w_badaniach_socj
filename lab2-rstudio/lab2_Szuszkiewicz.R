@@ -49,8 +49,7 @@ set.seed(2026)
 m <- train(netustm ~ agea, data = uczace, method = "lm", trControl = kontrola)
 m
 
-# Odpowiedź: RMSE wynosi około 175.5 minut — oznacza to, że prognozy 
-#           modelu mylą się średnio o około 175.5 minuty 
+# Odpowiedź: RMSE wynosi około 175.5 minut - prognozy modelu mylą się średnio o około 175.5 minuty 
 #           (prawie 3 godziny) względem rzeczywistego czasu w internecie
 
 # ---- Pytanie 4. Prognoza dla testowych -------------------------------------------
@@ -63,21 +62,35 @@ RMSE(prognozy, testowe$netustm)
 
 
 # ---- Pytanie 5. Bez modelu -------------------------------------------------------
+a <- rep(mean(uczace$netustm), nrow(testowe))
+RMSE(a, testowe$netustm)
 
-
-# Odpowiedź:
+# Odpowiedź: 
 
 
 # ---- Pytanie 6. Krzywa -----------------------------------------------------------
+set.seed(2026)
+n <- train(netustm ~ poly(agea, 5), data = uczace, method = "lm", trControl = kontrola)
+n
 
 
-# Odpowiedź:
+# Odpowiedź: Błąd RMSE w krzywej wyniosło 175.6434 a przy prostej 175.454. Rożnica jest bardzo niewielka.
+# Może być to spowodowane tym, że danych treningowych jest na tyle wiele, że prosta nie ma jak zbytnio 
+# wykszywić się i do niech dopasować (co mogło by skutkować przzeuczeniem) i przypomina bardziej prostą.
 
 
 # ---- Pytanie 7. Inna metoda ------------------------------------------------------
+set.seed(2026)
+k <- train(netustm ~ agea, data = uczace, method = "knn", trControl = kontrola)
+k
+pred_knn <- predict(k, testowe)
+pred_lm <- predict(m, testowe)
+postResample(pred = pred_knn, obs = testowe$netustm)
+postResample(pred = pred_lm, obs = testowe$netustm)
 
-
-# Odpowiedź:
+# Odpowiedź: W sprawdzaniu krzyżowym lepsza jest regresja liniowa (tam błąd RMSE wynosi 175.45 a najmniejsze RMSE podane
+# przez knn wynosi 181.32). Na zbiorze testowym knn ma niższe RMSE (158.295 do 164.97)Mimo to wybrałam by model lm,
+# pownieważ wyboru modelu należy dokonywać wyłącznie na podstawie sprawdzianu krzyżowego, a nie zbioru testowego (aby uniknąć przeuczenia do zbioru testowego).
 
 
 # ---- Pytanie 8. Więcej zmiennych -------------------------------------------------
