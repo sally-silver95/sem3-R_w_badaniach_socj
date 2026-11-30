@@ -6,11 +6,15 @@ output: html_document
 ---
 
 ```{r setup, include = FALSE}
-# Laboratorium 3 w RStudio. Zapisz ten plik jako lab3_Nazwisko.Rmd.
-# Treść pytań: https://i-sulzhi.github.io/r-krok-po-kroku/lab/lab3.html
-#
-# Pytanie 3: tu wpisz pakiety, wczytanie danych, ustawienia raportu
-# i swoje ziarno (cztery ostatnie cyfry numeru indeksu).
+library(haven)
+library(dplyr)
+library(ggplot2)
+library(caret)
+
+ess <- read_sav("ess_polska.sav")
+ziarno <- 3283
+
+knitr::opts_chunk$set(echo = FALSE, message = FALSE)
 ```
 
 ## Pytanie
@@ -20,18 +24,46 @@ Tu napisz jedno zdanie: jakie pytanie badawcze stawia ten raport.
 ## Dane
 
 ```{r dane}
-# Pytanie 4: tu zrób tabelę net, tak jak w pytaniu 1 laboratorium 2.
+net <- ess |> filter(essround == 11) |> 
+  select(agea, netustm) |>
+  zap_labels() |> filter(!is.na(agea), !is.na(netustm))
+
+nrow(net)
 ```
 
-Tu napisz, skąd są dane i ilu osób dotyczą. Liczbę osób wstaw kodem inline.
+Dane pochodzą z pliku European Social Survey. W raporcie skupimy się na danych z 2023 roku, kolumy wiek i czas spędzony dziennie w intermnecie w minutach. Dane dotyczą 1039 osób.
 
 ## Metoda
 
 ```{r model}
-# Pytanie 5: tu podziel osoby, wytrenuj modele i policz pomyłki.
+set.seed(ziarno)
+nr <- createDataPartition(net$netustm, p = 0.8, list = FALSE)
+uczace <- net[nr, ]
+testowe <- net[-nr, ]
+kontrola <- trainControl(method = "cv", number = 5)
+
+prognoza_sredniej <- rep(mean(uczace$netustm), nrow(testowe))
+blad_sredniej <- RMSE(prognoza_sredniej, testowe$netustm)                    
+
+set.seed(ziarno)
+m1 <- train(netustm ~ agea, data = uczace, method = "lm", trControl = kontrola)
+blad_prostej <- RMSE(predict(m1, testowe), testowe$netustm)
+blad_prostej
+
+set.seed(ziarno)
+m5 <- train(netustm ~ poly(agea, 5), data = uczace, method = "lm", trControl = kontrola)
+blad_krzywej <- RMSE(predict(m5, testowe), testowe$netustm)
+blad_krzywej
+
+set.seed(ziarno)
+mk <- train(netustm ~ agea, data = uczace, method = "knn", trControl = kontrola)
+blad_knn <- RMSE(predict(mk, testowe), testowe$netustm)
+blad_knn
+
 ```
 
 Tu napisz akapit: jak podzielono osoby i jak sprawdzono modele.
+
 
 ## Wyniki
 
@@ -51,8 +83,8 @@ Tu napisz trzy zdania z liczbami z kodu (pytanie 8).
 
 - Pytanie 1: Na strone trafiły: zwykły tekst, nadłówki, kod w ramkach {r}) Nastronie nie widać: output (który mówi w jaki wposób wyświetlić wynik) i sekcji {=html} na samym dole raportu.
 - Pytanie 2: Pola na stronie pojawiają się w tej kolejności jak są zapisane w rmarkdownie. Aktualna data eyświetla się w raporcie dzięki funkcji r Sys.Date().
-- Pytanie 3: tu napisz odpowiedź.
-- Pytanie 4: tu napisz odpowiedź.
+- Pytanie 3: Ponieważ echo=FALSE ukrywa kod a message=FALSE ukrywa komunikaty pakietów.
+- Pytanie 4: Dane zgadzają się z laboratorium 2 - tez wyszło 1039 osób.
 - Pytanie 6: tu napisz odpowiedź.
 - Pytanie 7: tu napisz odpowiedź.
 - Pytanie 8: tu napisz odpowiedź.
