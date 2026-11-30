@@ -31,11 +31,9 @@ nrow(net)
 
 # ---- Pytanie 2. Podział na uczące i testowe --------------------------------------
 set.seed(2026)
-nr <- sample(nrow(net)*0.8)
+nr <- createDataPartition(net$netustm, p = 0.8, list = FALSE)
 uczace <- net[nr, ]
 testowe <- net[-nr, ]
-
-createDataPartition(net$netustm, p = 0.8, list = FALSE)
 
 nrow(uczace)
 nrow(testowe)
@@ -49,14 +47,14 @@ set.seed(2026)
 m <- train(netustm ~ agea, data = uczace, method = "lm", trControl = kontrola)
 m
 
-# Odpowiedź: RMSE wynosi około 175.5 minut - prognozy modelu mylą się średnio o około 175.5 minuty 
+# Odpowiedź: RMSE wynosi około 175.94 minut - prognozy modelu mylą się średnio o około 176 minut
 #           (prawie 3 godziny) względem rzeczywistego czasu w internecie
 
 # ---- Pytanie 4. Prognoza dla testowych -------------------------------------------
 prognozy <- predict(m, testowe)
 RMSE(prognozy, testowe$netustm)
 
-# Odpowiedź: Tak, wynik jest blisko — RMSE wynosi około 165 minut (jest o ok. 10 minut niższe niż w sprawdzianie krzyżowym). 
+# Odpowiedź: Tak, wynik jest blisko — RMSE wynosi około 167 minut (jest o ok. 10 minut niższe niż w sprawdzianie krzyżowym). 
 #            Nie jest dokładnie taki sam, ponieważ błąd policzono na innej, mniejszej grupie osób (zbiór testowy mógł losowo mieć 
 #            mniej wartości odstających), a końcowy model był uczony na całym zbiorze uczącym.
 
@@ -65,7 +63,7 @@ RMSE(prognozy, testowe$netustm)
 a <- rep(mean(uczace$netustm), nrow(testowe))
 RMSE(a, testowe$netustm)
 
-# Odpowiedź: Błąd prognozy bez modelu (sama średnia) wynosi 176,86 minuty, 
+# Odpowiedź: Błąd prognozy bez modelu (sama średnia) wynosi 174.07 minuty, 
 # a modelu z wiekiem (lm) na zbiorze testowym 164,97 minuty. Tak, wiek pomaga 
 # przewidywać czas w sieci – zmniejsza błąd RMSE o ok. 11,9 minuty (prawie 12 minut).
 
@@ -75,7 +73,7 @@ n <- train(netustm ~ poly(agea, 5), data = uczace, method = "lm", trControl = ko
 n
 
 
-# Odpowiedź: Błąd RMSE w krzywej wyniosło 175.6434 a przy prostej 175.454. Rożnica jest bardzo niewielka.
+# Odpowiedź: Błąd RMSE w krzywej wyniosło 176.423 a przy prostej 175.94. Rożnica jest bardzo niewielka.
 # Może być to spowodowane tym, że danych treningowych jest na tyle wiele, że prosta nie ma jak zbytnio 
 # wykszywić się i do niech dopasować (co mogło by skutkować przzeuczeniem) i przypomina bardziej prostą.
 
@@ -89,9 +87,10 @@ pred_lm <- predict(m, testowe)
 postResample(pred = pred_knn, obs = testowe$netustm)
 postResample(pred = pred_lm, obs = testowe$netustm)
 
-# Odpowiedź: W sprawdzaniu krzyżowym lepsza jest regresja liniowa (tam błąd RMSE wynosi 176.43 a najmniejsze RMSE podane
-# przez knn wynosi 181.32). Na zbiorze testowym knn ma niższe RMSE (158.295 do 164.97)Mimo to wybrałam by model lm,
-# pownieważ wyboru modelu należy dokonywać wyłącznie na podstawie sprawdzianu krzyżowego, a nie zbioru testowego (aby uniknąć przeuczenia do zbioru testowego).
+# # Odpowiedź: W sprawdzianie krzyżowym lepsza jest regresja liniowa (RMSE = 175.94,
+# wobec 181.15 dla knn przy k = 9). Na zbiorze testowym nieznacznie niższe RMSE ma knn (166.24 wobec 167.02 dla lm). Mimo to wybrałabym model lm, 
+# ponieważ wyboru modelu należy dokonywać wyłącznie na podstawie sprawdzianu krzyżowego, a nie zbioru testowego
+# (aby uniknąć przeuczenia do zbioru testowego).
 
 
 # ---- Pytanie 8. Więcej zmiennych -------------------------------------------------
@@ -100,10 +99,13 @@ g <- train(netustm ~ agea + gndr, data = uczace, method = "lm", trControl = kont
 g
 e <- train(netustm ~ agea + eduyrs, data = uczace, method = "lm", trControl = kontrola)
 e
+m
+coef(e$finalModel)
 
-# Odpowiedź: Eduyrs (ukończone lata edukacji) lepiej obniża pomyłkę w sprawdzianie krzyżwoym niż płeć. Edukacja obniża REMS o 176.43 - 171.74 = 4.69 [min]
-# a płeć podwyższa błąd o 176.43 -  176.75 = -0.32 (obniża o 0.32 min).
-
+# Odpowiedź: # Odpowiedź: Pomyłkę w sprawdzianie krzyżowym obniżają lata nauki (eduyrs) – RMSE spada do 171.37
+# (czyli o 4.58 minuty względem samej prostej z wiekiem, gdzie RMSE = 175.95).Dodanie płci nie pomaga i lekko zwiększa błąd do 176.69 (o 0.74 minuty).
+# Współczynnik przy eduyrs wynosi 12.11, co oznacza, że każdy dodatkowy rok nauki wiąże się
+# ze średnim wzrostem przewidywanego czasu w sieci o ok. 12.1 minuty dziennie (przy takim samym wieku).
 
 # ---- Pytanie 9. Tak albo nie -----------------------------------------------------
 uczace  <- uczace  |> mutate(duzo = factor(ifelse(netustm > 180, "tak", "nie")))
@@ -122,13 +124,16 @@ mean(testowe$duzo == "nie")
 # Tabela pomyłek
 table(prognozy, testowe$duzo)
 
-# Odpowiedź: Trafność modelu na zbiorze testowym wynosi 66,3%, czyli więcej niż daje reguła „każdemu nie” (53,4%). Spośród 97 osób korzystających z sieci 
-# ponad 3 godziny model poprawnie rozpoznał 52 (45 przeoczył). Model pomaga (poprawia trafność o ok. 13 p.p.), ale działa umiarkowanie, bo gubi prawie 
-# połowę intensywnych użytkowników.
+# Odpowiedź: Trafność modelu na zbiorze testowym wynosi 66,5%, czyli więcej niż daje
+# reguła „każdemu nie” (57,3%). Spośród 88 osób korzystających z sieci ponad 3 godziny
+# model poprawnie rozpoznał 45 (43 przeoczył). Model pomaga (poprawia trafność o ok.
+# 9,2 p.p.), ale działa umiarkowanie, bo gubi prawie połowę intensywnych użytkowników.
 
 # ---- Pytanie 10. Prognoza i trzy zdania do raportu -------------------------------
 predict(m, data.frame(agea = 35))
 
-# Odpowiedź: Wybieram prostą regresję liniową (netustm ~ agea), która dla 35-latka przewiduje ok. 257 minut w sieci dziennie. U nowych osób model myli 
-# się średnio o ok. 165 minut (RMSE na zbiorze testowym; 175 minut w 5-krotnym sprawdzianie krzyżowym). Model nie potrafi dokładnie przewidzieć wyniku 
-# konkretnej osoby, ponieważ podaje tylko średnią dla jej wieku i pomija inne czynniki.
+# Odpowiedź: Wybieram prostą regresję liniową (netustm ~ agea), która dla 35-latka
+# przewiduje ok. 259 minut w sieci dziennie. U nowych osób model myli się średnio
+# o ok. 167 minut (RMSE na zbiorze testowym; 176 minut w 5-krotnym sprawdzianie
+# krzyżowym). Model nie potrafi dokładnie przewidzieć wyniku konkretnej osoby, ponieważ
+# podaje tylko średnią dla jej wieku i pomija inne czynniki.
