@@ -1,7 +1,7 @@
 ---
 title: "Tytuł raportu"
-author: "Imię Nazwisko"
-date: "data"
+author: "Sylwia Szuszkiewicz"
+date: "30.11.2026"
 output: html_document
 ---
 
@@ -57,6 +57,8 @@ Tu napisz trzy zdania z liczbami z kodu (pytanie 8).
 - Pytanie 7: tu napisz odpowiedź.
 - Pytanie 8: tu napisz odpowiedź.
 
+```{=html}
 <!-- Dane: Adapted from ESS Rounds 1-11 (European Social Survey ERIC), licencja CC BY-NC-SA 4.0.
      Plik ess_polska.sav to tylko Polska i 19 z 2747 zmiennych; wartości bez zmian.
      Pełne dane są bezpłatne na https://ess.sikt.no. Kurs nie jest związany z ESS ERIC. -->
+```
