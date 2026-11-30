@@ -65,8 +65,9 @@ RMSE(prognozy, testowe$netustm)
 a <- rep(mean(uczace$netustm), nrow(testowe))
 RMSE(a, testowe$netustm)
 
-# Odpowiedź: 
-
+# Odpowiedź: Błąd prognozy bez modelu (sama średnia) wynosi 176,86 minuty, 
+# a modelu z wiekiem (lm) na zbiorze testowym 164,97 minuty. Tak, wiek pomaga 
+# przewidywać czas w sieci – zmniejsza błąd RMSE o ok. 11,9 minuty (prawie 12 minut).
 
 # ---- Pytanie 6. Krzywa -----------------------------------------------------------
 set.seed(2026)
@@ -88,24 +89,46 @@ pred_lm <- predict(m, testowe)
 postResample(pred = pred_knn, obs = testowe$netustm)
 postResample(pred = pred_lm, obs = testowe$netustm)
 
-# Odpowiedź: W sprawdzaniu krzyżowym lepsza jest regresja liniowa (tam błąd RMSE wynosi 175.45 a najmniejsze RMSE podane
+# Odpowiedź: W sprawdzaniu krzyżowym lepsza jest regresja liniowa (tam błąd RMSE wynosi 176.43 a najmniejsze RMSE podane
 # przez knn wynosi 181.32). Na zbiorze testowym knn ma niższe RMSE (158.295 do 164.97)Mimo to wybrałam by model lm,
 # pownieważ wyboru modelu należy dokonywać wyłącznie na podstawie sprawdzianu krzyżowego, a nie zbioru testowego (aby uniknąć przeuczenia do zbioru testowego).
 
 
 # ---- Pytanie 8. Więcej zmiennych -------------------------------------------------
+uczace <- uczace |> filter(!is.na(eduyrs))
+g <- train(netustm ~ agea + gndr, data = uczace, method = "lm", trControl = kontrola)
+g
+e <- train(netustm ~ agea + eduyrs, data = uczace, method = "lm", trControl = kontrola)
+e
 
-
-# Odpowiedź:
+# Odpowiedź: Eduyrs (ukończone lata edukacji) lepiej obniża pomyłkę w sprawdzianie krzyżwoym niż płeć. Edukacja obniża REMS o 176.43 - 171.74 = 4.69 [min]
+# a płeć podwyższa błąd o 176.43 -  176.75 = -0.32 (obniża o 0.32 min).
 
 
 # ---- Pytanie 9. Tak albo nie -----------------------------------------------------
+uczace  <- uczace  |> mutate(duzo = factor(ifelse(netustm > 180, "tak", "nie")))
+testowe <- testowe |> mutate(duzo = factor(ifelse(netustm > 180, "tak", "nie")))
 
+set.seed(2026)
+m_glm <- train(duzo ~ agea, data = uczace, method = "glm", trControl = kontrola)
+m_glm
 
-# Odpowiedź:
+prognozy <- predict(m_glm, newdata = testowe)
 
+# Trafność modelu vs reguła „każdemu nie”
+mean(prognozy == testowe$duzo)
+mean(testowe$duzo == "nie")
+
+# Tabela pomyłek
+table(prognozy, testowe$duzo)
+
+# Odpowiedź: Trafność modelu na zbiorze testowym wynosi 66,3%, czyli więcej niż daje reguła „każdemu nie” (53,4%). Spośród 97 osób korzystających z sieci 
+# ponad 3 godziny model poprawnie rozpoznał 52 (45 przeoczył). Model pomaga (poprawia trafność o ok. 13 p.p.), ale działa umiarkowanie, bo gubi prawie 
+# połowę intensywnych użytkowników.
 
 # ---- Pytanie 10. Prognoza i trzy zdania do raportu -------------------------------
+predict(m, data.frame(agea = 35))
 
-
-# Odpowiedź:
+# Odpowiedź: Wybieram prostą regresję liniową (netustm ~ agea), która dla 35-latka przewiduje ok. 257 minut w sieci dziennie. U nowych osób model myli 
+# się średnio o ok. 165 minut (RMSE na zbiorze testowym; 175 minut w 5-krotnym sprawdzianie krzyżowym). Model nie potrafi dokładnie przewidzieć wyniku 
+# konkretnej osoby, ponieważ podaje tylko średnią dla jej wieku i pomija inne czynniki.
