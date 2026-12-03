@@ -58,8 +58,7 @@ blad_knn <- RMSE(predict(mk, testowe), testowe$netustm)
 
 ```
 
-Tu napisz akapit: jak podzielono osoby i jak sprawdzono modele.
-Osoby podzielono na dwie grupy: na tą na której model się uczy (uczace) i na te na których sprawdza trafność? swoich wyników (testowe).  
+Osoby podzielono na dwie grupy: na tą na której model się uczy ('uczace') i na te na których sprawdza trafność? swoich wyników ('testowe'). Dodatkowo podzielono całą grupę na 5 tur, na których modele się uczą i sprawdzają wyniki, a końcowo oddają średni wynik jaki im wyszedł w tych 5 turach. Osoby w każdej z tur są podzielone w tym samym stosunku 4:1 'uczace' na 'testowe'. Błędy przewidywań modelów są wyliczane za pomocą RMSE: odchylenie np prostej od wyników testowych jest podnoszony do kwadratu (przez co większe pomyłki dodają dużo większy wskażnik błędu niż małe odchylenia) i pierwiastkowany, przez co błąd jest przedstawiony w tej samej jednostce co oryginalna metryka.
 
 
 ## Wyniki
