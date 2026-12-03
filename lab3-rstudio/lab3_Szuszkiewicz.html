@@ -11,7 +11,7 @@
 
 <meta name="author" content="Sylwia Szuszkiewicz" />
 
-<meta name="date" content="2026-11-30" />
+<meta name="date" content="2026-12-03" />
 
 <title>Tytuł raportu</title>
 
@@ -352,7 +352,7 @@ display: none;
 
 <h1 class="title toc-ignore">Tytuł raportu</h1>
 <h4 class="author">Sylwia Szuszkiewicz</h4>
-<h4 class="date">2026-11-30</h4>
+<h4 class="date">2026-12-03</h4>
 
 </div>
 
@@ -370,10 +370,16 @@ intermnecie w minutach. Dane dotyczą 1039 osób.</p>
 </div>
 <div id="metoda" class="section level2">
 <h2>Metoda</h2>
-<pre><code>## [1] 178.0415</code></pre>
-<pre><code>## [1] 177.3398</code></pre>
-<pre><code>## [1] 181.295</code></pre>
-<p>Tu napisz akapit: jak podzielono osoby i jak sprawdzono modele.</p>
+<p>Osoby podzielono na dwie grupy: na tą na której model się uczy
+(‘uczace’) i na te na których sprawdza trafność? swoich wyników
+(‘testowe’). Dodatkowo podzielono całą grupę na 5 tur, na których modele
+się uczą i sprawdzają wyniki, a końcowo oddają średni wynik jaki im
+wyszedł w tych 5 turach. Osoby w każdej z tur są podzielone w tym samym
+stosunku 4:1 ‘uczace’ na ‘testowe’. Błędy przewidywań modelów są
+wyliczane za pomocą RMSE: odchylenie np prostej od wyników testowych
+jest podnoszony do kwadratu (przez co większe pomyłki dodają dużo
+większy wskażnik błędu niż małe odchylenia) i pierwiastkowany, przez co
+błąd jest przedstawiony w tej samej jednostce co oryginalna metryka.</p>
 </div>
 <div id="wyniki" class="section level2">
 <h2>Wyniki</h2>

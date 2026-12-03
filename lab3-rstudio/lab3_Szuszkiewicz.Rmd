@@ -36,33 +36,30 @@ Dane pochodzą z pliku European Social Survey. W raporcie skupimy się na danych
 ## Metoda
 
 ```{r model}
-set.seed(ziarno)
 nr <- createDataPartition(net$netustm, p = 0.8, list = FALSE)
 uczace <- net[nr, ]
 testowe <- net[-nr, ]
 kontrola <- trainControl(method = "cv", number = 5)
 
+set.seed(ziarno)
 prognoza_sredniej <- rep(mean(uczace$netustm), nrow(testowe))
 blad_sredniej <- RMSE(prognoza_sredniej, testowe$netustm)                    
-
 set.seed(ziarno)
 m1 <- train(netustm ~ agea, data = uczace, method = "lm", trControl = kontrola)
 blad_prostej <- RMSE(predict(m1, testowe), testowe$netustm)
-blad_prostej
 
 set.seed(ziarno)
 m5 <- train(netustm ~ poly(agea, 5), data = uczace, method = "lm", trControl = kontrola)
 blad_krzywej <- RMSE(predict(m5, testowe), testowe$netustm)
-blad_krzywej
 
 set.seed(ziarno)
 mk <- train(netustm ~ agea, data = uczace, method = "knn", trControl = kontrola)
 blad_knn <- RMSE(predict(mk, testowe), testowe$netustm)
-blad_knn
 
 ```
 
 Tu napisz akapit: jak podzielono osoby i jak sprawdzono modele.
+Osoby podzielono na dwie grupy: na tą na której model się uczy (uczace) i na te na których sprawdza trafność? swoich wyników (testowe).  
 
 
 ## Wyniki
