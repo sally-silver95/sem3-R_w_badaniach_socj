@@ -1,5 +1,5 @@
 ---
-title: "Tytuł raportu"
+title: "Porównanie modelów uczenia maszynowego na danych z European Social Survey"
 author: "Sylwia Szuszkiewicz"
 date: "`r Sys.Date()`"
 output: html_document
@@ -20,7 +20,7 @@ knitr::opts_chunk$set(echo = FALSE, message = FALSE)
 
 ## Pytanie
 
-Tu napisz jedno zdanie: jakie pytanie badawcze stawia ten raport.
+Który model z wybranych modeli uczenia maszynowego najlepiej przewiduje średni czas korzystania z internetu w ciągu doby w zależności od wieku osoby badnej?
 
 ## Dane
 
@@ -36,7 +36,7 @@ Dane pochodzą z pliku European Social Survey. W raporcie skupimy się na danych
 
 ## Metoda
 
-```{r model, echo = TRUE}
+```{r model, echo = FALSE}
 set.seed(ziarno)
 nr <- createDataPartition(net$netustm, p = 0.8, list = FALSE)
 uczace <- net[nr, ]
@@ -95,7 +95,8 @@ Wybieram model krzywej ponieważ ma on zwykle najniższy wskaźnik błędu RMSE 
 - Pytanie 4: Dane zgadzają się z laboratorium 2 - tez wyszło 1039 osób.
 - Pytanie 6: Przy sprawdzianie krzyżowym (na różnych probkach z puli 'uczace') najlepiej wypada model krzywej, ponieważ błąd tam wychodzi 173 [min]. Ma on także najlepszy wynik w weryfikacji na danych testowych (177 min). Podobny niewiele wyższy błąd uzyskał model liniowy - 174 min w sprawdzanie krzyżowym i 178 w tescie. ???
 - Pytanie 7: tu napisz odpowiedź.
-- Pytanie 8: tu napisz odpowiedź.
+- Pytanie 8: Przy zmianie ziarna nie zminiły się liczby osób w grupie treningowej i testowej, sam zbiór danych w na których ucazymy modele i odpowiedzi do pytań dotyczących przewidywań modelu na konkretnym ustalonym w zadaniu ziarnie. Automatycznie zmieniają sie zawartość tabeli (różne wyniki dla różnego punlktu startowehgo losowania grup na któreych uczy się model - ziarna), oraz liczby które są wynikiem linijek kodu w odswróconych apostrofach napisanych w formacie marckdown.
+
 
 ```{=html}
 <!-- Dane: Adapted from ESS Rounds 1-11 (European Social Survey ERIC), licencja CC BY-NC-SA 4.0.

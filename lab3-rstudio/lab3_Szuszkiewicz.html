@@ -13,7 +13,7 @@
 
 <meta name="date" content="2026-12-06" />
 
-<title>Tytuł raportu</title>
+<title>Porównanie modelów uczenia maszynowego na danych z European Social Survey</title>
 
 <script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
 // be compatible with the behavior of Pandoc < 2.8).
@@ -350,7 +350,8 @@ display: none;
 
 
 
-<h1 class="title toc-ignore">Tytuł raportu</h1>
+<h1 class="title toc-ignore">Porównanie modelów uczenia maszynowego na
+danych z European Social Survey</h1>
 <h4 class="author">Sylwia Szuszkiewicz</h4>
 <h4 class="date">2026-12-06</h4>
 
@@ -359,7 +360,9 @@ display: none;
 
 <div id="pytanie" class="section level2">
 <h2>Pytanie</h2>
-<p>Tu napisz jedno zdanie: jakie pytanie badawcze stawia ten raport.</p>
+<p>Który model z wybranych modeli uczenia maszynowego najlepiej
+przewiduje średni czas korzystania z internetu w ciągu doby w zależności
+od wieku osoby badnej?</p>
 </div>
 <div id="dane" class="section level2">
 <h2>Dane</h2>
@@ -370,27 +373,6 @@ intermnecie w minutach. Dane dotyczą 1039 osób.</p>
 </div>
 <div id="metoda" class="section level2">
 <h2>Metoda</h2>
-<pre class="r"><code>set.seed(ziarno)
-nr &lt;- createDataPartition(net$netustm, p = 0.8, list = FALSE)
-uczace &lt;- net[nr, ]
-testowe &lt;- net[-nr, ]
-kontrola &lt;- trainControl(method = &quot;cv&quot;, number = 5)
-
-set.seed(ziarno)
-prognoza_sredniej &lt;- rep(mean(uczace$netustm), nrow(testowe))
-blad_sredniej &lt;- RMSE(prognoza_sredniej, testowe$netustm)                    
-
-set.seed(ziarno)
-m1 &lt;- train(netustm ~ agea, data = uczace, method = &quot;lm&quot;, trControl = kontrola)
-blad_prostej &lt;- RMSE(predict(m1, testowe), testowe$netustm)
-
-set.seed(ziarno)
-m5 &lt;- train(netustm ~ poly(agea, 5), data = uczace, method = &quot;lm&quot;, trControl = kontrola)
-blad_krzywej &lt;- RMSE(predict(m5, testowe), testowe$netustm)
-
-set.seed(ziarno)
-mk &lt;- train(netustm ~ agea, data = uczace, method = &quot;knn&quot;, trControl = kontrola)
-blad_knn &lt;- RMSE(predict(mk, testowe), testowe$netustm)</code></pre>
 <p>Osoby podzielono na dwie grupy: na tą na której model się uczy
 (‘uczace’) i na te na których sprawdza trafność? swoich wyników
 (‘testowe’). Dodatkowo podzielono całą grupę na 5 tur, na których modele
@@ -466,7 +448,13 @@ osób.</li>
 (177 min). Podobny niewiele wyższy błąd uzyskał model liniowy - 174 min
 w sprawdzanie krzyżowym i 178 w tescie. ???</li>
 <li>Pytanie 7: tu napisz odpowiedź.</li>
-<li>Pytanie 8: tu napisz odpowiedź.</li>
+<li>Pytanie 8: Przy zmianie ziarna nie zminiły się liczby osób w grupie
+treningowej i testowej, sam zbiór danych w na których ucazymy modele i
+odpowiedzi do pytań dotyczących przewidywań modelu na konkretnym
+ustalonym w zadaniu ziarnie. Automatycznie zmieniają sie zawartość
+tabeli (różne wyniki dla różnego punlktu startowehgo losowania grup na
+któreych uczy się model - ziarna), oraz liczby które są wynikiem linijek
+kodu w odswróconych apostrofach napisanych w formacie marckdown.</li>
 </ul>
 <!-- Dane: Adapted from ESS Rounds 1-11 (European Social Survey ERIC), licencja CC BY-NC-SA 4.0.
      Plik ess_polska.sav to tylko Polska i 19 z 2747 zmiennych; wartości bez zmian.
