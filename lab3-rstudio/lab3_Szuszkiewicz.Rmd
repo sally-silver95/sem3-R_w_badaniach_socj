@@ -12,7 +12,8 @@ library(ggplot2)
 library(caret)
 
 ess <- read_sav("ess_polska.sav")
-ziarno <- 3283
+ziarno <- 4233
+  #3283
 
 knitr::opts_chunk$set(echo = FALSE, message = FALSE)
 ```
@@ -35,7 +36,8 @@ Dane pochodzą z pliku European Social Survey. W raporcie skupimy się na danych
 
 ## Metoda
 
-```{r model}
+```{r model, echo = TRUE}
+set.seed(ziarno)
 nr <- createDataPartition(net$netustm, p = 0.8, list = FALSE)
 uczace <- net[nr, ]
 testowe <- net[-nr, ]
@@ -44,6 +46,7 @@ kontrola <- trainControl(method = "cv", number = 5)
 set.seed(ziarno)
 prognoza_sredniej <- rep(mean(uczace$netustm), nrow(testowe))
 blad_sredniej <- RMSE(prognoza_sredniej, testowe$netustm)                    
+
 set.seed(ziarno)
 m1 <- train(netustm ~ agea, data = uczace, method = "lm", trControl = kontrola)
 blad_prostej <- RMSE(predict(m1, testowe), testowe$netustm)
@@ -64,16 +67,25 @@ Osoby podzielono na dwie grupy: na tą na której model się uczy ('uczace') i n
 ## Wyniki
 
 ```{r tabela}
-# Pytanie 6: tu zrób tabelę modeli i ich pomyłek.
+wyniki <- data.frame(
+  Model = c("Sama średnia", "Prosta", "Krzywa", "knn"),
+  Sprawdzian = c(NA, m1$results$RMSE, m5$results$RMSE,
+                 min(mk$results$RMSE)),
+  Testowe = c(blad_sredniej, blad_prostej,
+              blad_krzywej, blad_knn)
+)
+
+knitr::kable(wyniki, digits = 0, caption = "Błędy modelów w sprawdzianie krzyżowym i w porównaniu z próbą testową")
+
 ```
 
 ```{r wykres}
-# Pytanie 7: tu narysuj wykres.
+ggplot(uczace, aes(x = agea, y = netustm)) + geom_point(alpha = 0.3) + geom_smooth(method = "lm", se = FALSE) + labs(title = "Model liniowy", x = "Wiek", y = "Minuty dziennie spędzane w internecie")
 ```
 
 ## Wnioski
 
-Tu napisz trzy zdania z liczbami z kodu (pytanie 8).
+Wybieram model krzywej ponieważ ma on zwykle najniższy wskaźnik błędu RMSE w obu turach: na danych treningowych i testowych. U osób nowych (testowych) model myli się o `r round(blad_krzywej)`. Dla 35-latka daje on prognozę czasu `r round(predict(m5, data.frame(agea = 35)))` min, podczas gdy średnio 35-latek ma czas równy około `r net |> filter(agea == 35) |> mean(netustm)` min spędzonych na internecie dziennie. ???
 
 ## Odpowiedzi na pytania
 
@@ -81,7 +93,7 @@ Tu napisz trzy zdania z liczbami z kodu (pytanie 8).
 - Pytanie 2: Pola na stronie pojawiają się w tej kolejności jak są zapisane w rmarkdownie. Aktualna data eyświetla się w raporcie dzięki funkcji r Sys.Date().
 - Pytanie 3: Ponieważ echo=FALSE ukrywa kod a message=FALSE ukrywa komunikaty pakietów.
 - Pytanie 4: Dane zgadzają się z laboratorium 2 - tez wyszło 1039 osób.
-- Pytanie 6: tu napisz odpowiedź.
+- Pytanie 6: Przy sprawdzianie krzyżowym (na różnych probkach z puli 'uczace') najlepiej wypada model krzywej, ponieważ błąd tam wychodzi 173 [min]. Ma on także najlepszy wynik w weryfikacji na danych testowych (177 min). Podobny niewiele wyższy błąd uzyskał model liniowy - 174 min w sprawdzanie krzyżowym i 178 w tescie. ???
 - Pytanie 7: tu napisz odpowiedź.
 - Pytanie 8: tu napisz odpowiedź.
 
