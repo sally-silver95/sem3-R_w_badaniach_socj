@@ -12,8 +12,7 @@ library(ggplot2)
 library(caret)
 
 ess <- read_sav("ess_polska.sav")
-ziarno <- 4233
-  #3283
+ziarno <- 3283
 
 knitr::opts_chunk$set(echo = FALSE, message = FALSE)
 ```
@@ -28,11 +27,9 @@ Który model z wybranych modeli uczenia maszynowego najlepiej przewiduje średni
 net <- ess |> filter(essround == 11) |> 
   select(agea, netustm) |>
   zap_labels() |> filter(!is.na(agea), !is.na(netustm))
-
-nrow(net)
 ```
 
-Dane pochodzą z pliku European Social Survey. W raporcie skupimy się na danych z 2023 roku, kolumy wiek i czas spędzony dziennie w intermnecie w minutach. Dane dotyczą 1039 osób.
+Dane pochodzą z pliku European Social Survey. W raporcie skupimy się na danych z 2023 roku, kolumy wiek i czas spędzony dziennie w intermnecie w minutach. Dane dotyczą `r nrow(net)` osób.
 
 ## Metoda
 
@@ -61,7 +58,7 @@ blad_knn <- RMSE(predict(mk, testowe), testowe$netustm)
 
 ```
 
-Osoby podzielono na dwie grupy: na tą na której model się uczy ('uczace') i na te na których sprawdza trafność? swoich wyników ('testowe'). Dodatkowo podzielono całą grupę na 5 tur, na których modele się uczą i sprawdzają wyniki, a końcowo oddają średni wynik jaki im wyszedł w tych 5 turach. Osoby w każdej z tur są podzielone w tym samym stosunku 4:1 'uczace' na 'testowe'. Błędy przewidywań modelów są wyliczane za pomocą RMSE: odchylenie np prostej od wyników testowych jest podnoszony do kwadratu (przez co większe pomyłki dodają dużo większy wskażnik błędu niż małe odchylenia) i pierwiastkowany, przez co błąd jest przedstawiony w tej samej jednostce co oryginalna metryka.
+Osoby podzielono na dwie grupy: na tą na której model się uczy ('uczace') i na te na których sprawdza trafność swoich wyników ('testowe'). Dodatkowo podzielono całą grupę na 5 tur, na których modele się uczą i sprawdzają wyniki, a końcowo oddają średni wynik jaki im wyszedł w tych 5 turach. Osoby w każdej z tur są podzielone w tym samym stosunku 4:1 'uczace' na 'testowe'. Błędy przewidywań modelów są wyliczane za pomocą RMSE: odchylenie np prostej od wyników testowych jest podnoszony do kwadratu (przez co większe pomyłki dodają dużo większy wskażnik błędu niż małe odchylenia) i pierwiastkowany, przez co błąd jest przedstawiony w tej samej jednostce co oryginalna metryka.
 
 
 ## Wyniki
@@ -79,23 +76,23 @@ knitr::kable(wyniki, digits = 0, caption = "Błędy modelów w sprawdzianie krzy
 
 ```
 
-```{r wykres}
+```{r wykres, fig.cap = "Zależność między wiekiem a czasem spędzanym w internecie (dane uczące)"}
 ggplot(uczace, aes(x = agea, y = netustm)) + geom_point(alpha = 0.3) + geom_smooth(method = "lm", se = FALSE) + labs(title = "Model liniowy", x = "Wiek", y = "Minuty dziennie spędzane w internecie")
 ```
 
 ## Wnioski
 
-Wybieram model krzywej ponieważ ma on zwykle najniższy wskaźnik błędu RMSE w obu turach: na danych treningowych i testowych. U osób nowych (testowych) model myli się o `r round(blad_krzywej)`. Dla 35-latka daje on prognozę czasu `r round(predict(m5, data.frame(agea = 35)))` min, podczas gdy średnio 35-latek ma czas równy około `r net |> filter(agea == 35) |> mean(netustm)` min spędzonych na internecie dziennie. ???
+Wybieram model krzywej ponieważ ma on zwykle najniższy wskaźnik błędu RMSE w obu turach: na danych treningowych i testowych. U osób nowych (testowych) model myli się o `r round(blad_krzywej)`. Dla 35-latka daje on prognozę czasu `r round(predict(m5, data.frame(agea = 35)))` min, podczas gdy średnio 35-latek ma czas równy około `r round(mean(net$netustm[net$agea == 35]))` min spędzonych na internecie dziennie. Model pokazuje jednak tylko ogólną tendencję dla danego wieku i nie potrafi dokładnie przewidzieć czasu pojedynczej osoby, ponieważ zależy on od wielu innych czynników nieuwzględnionych w danych.
 
 ## Odpowiedzi na pytania
 
 - Pytanie 1: Na strone trafiły: zwykły tekst, nadłówki, kod w ramkach {r}) Nastronie nie widać: output (który mówi w jaki wposób wyświetlić wynik) i sekcji {=html} na samym dole raportu.
 - Pytanie 2: Pola na stronie pojawiają się w tej kolejności jak są zapisane w rmarkdownie. Aktualna data eyświetla się w raporcie dzięki funkcji r Sys.Date().
-- Pytanie 3: Ponieważ echo=FALSE ukrywa kod a message=FALSE ukrywa komunikaty pakietów.
+- Pytanie 3: Ponieważ include = FALSE ukrywa kod a message=FALSE ukrywa komunikaty pakietów.
 - Pytanie 4: Dane zgadzają się z laboratorium 2 - tez wyszło 1039 osób.
-- Pytanie 6: Przy sprawdzianie krzyżowym (na różnych probkach z puli 'uczace') najlepiej wypada model krzywej, ponieważ błąd tam wychodzi 173 [min]. Ma on także najlepszy wynik w weryfikacji na danych testowych (177 min). Podobny niewiele wyższy błąd uzyskał model liniowy - 174 min w sprawdzanie krzyżowym i 178 w tescie. ???
-- Pytanie 7: tu napisz odpowiedź.
-- Pytanie 8: Przy zmianie ziarna nie zminiły się liczby osób w grupie treningowej i testowej, sam zbiór danych w na których ucazymy modele i odpowiedzi do pytań dotyczących przewidywań modelu na konkretnym ustalonym w zadaniu ziarnie. Automatycznie zmieniają sie zawartość tabeli (różne wyniki dla różnego punlktu startowehgo losowania grup na któreych uczy się model - ziarna), oraz liczby które są wynikiem linijek kodu w odswróconych apostrofach napisanych w formacie marckdown.
+- Pytanie 6: Przy sprawdzianie krzyżowym (na różnych próbkach z puli 'uczace') najlepiej wypada model krzywej z błędem `r round(m5$results$RMSE)` min. Ma on także najlepszy wynik na danych testowych (`r round(blad_krzywej)` min). Niewiele wyższy błąd uzyskał model liniowy - `r round(m1$results$RMSE)` min w sprawdzianie krzyżowym i `r round(blad_prostej)` min w teście.
+- Pytanie 7: Parametr alpha ustawia przezroczystość punktów na wykresie. Dzięki temu w miejscach, gdzie nakłada się wiele obserwacji, punkty są ciemniejsze i lepiej widać zagęszczenie danych.
+- Pytanie 8: Po zmianie ziarna nie zmieniła się łączna liczba osób w zbiorze (`r nrow(net)`), ponieważ losowanie jedynie inaczej podzieliło te same dane na grupę treningową i testową. Zmieniły się natomiast wartości w tabeli oraz liczby w tekście wstawione kodem inline. Nikt nie musiał ich ręcznie przepisywać, ponieważ przy każdym Knit R automatycznie przelicza kod i aktualizuje liczby w raporcie.
 
 
 ```{=html}
